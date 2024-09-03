@@ -13,6 +13,7 @@ module pl_reg_e (
     input  [31:0] PCD,
     input   [4:0] Rs1D, Rs2D, RdD,
     input  [31:0] ImmExtD, PCPlus4D, lAuiPCD,
+    input   [2:0] funct3D,
     output reg  [1:0] ResultSrcE,
     output reg        MemWriteE,
     output reg        ALUSrcE,
@@ -22,7 +23,8 @@ module pl_reg_e (
     output reg [31:0] RD1E, RD2E,
     output reg [31:0] PCE,
     output reg  [4:0] Rs1E, Rs2E, RdE,
-    output reg [31:0] ImmExtE, PCPlus4E, lAuiPCE
+    output reg [31:0] ImmExtE, PCPlus4E, lAuiPCE,
+    output reg  [2:0] funct3E
 );
 
 initial begin
@@ -41,6 +43,7 @@ initial begin
     ImmExtE = 0;
     PCPlus4E = 0;
     lAuiPCE = 0;
+    funct3E = 0;
 end
 
 always @(posedge clk) begin
@@ -60,6 +63,7 @@ always @(posedge clk) begin
         ImmExtE = 0;
         PCPlus4E = 0;
         lAuiPCE = 0;
+        funct3E = 0;
     end else begin
         RegWriteE = RegWriteD;
         ResultSrcE = ResultSrcD;
@@ -78,6 +82,7 @@ always @(posedge clk) begin
         ImmExtE = ImmExtD;
         PCPlus4E = PCPlus4D;
         lAuiPCE = lAuiPCD;
+        funct3E = funct3D;
     end
 end
 

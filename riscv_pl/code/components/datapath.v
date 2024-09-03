@@ -14,16 +14,20 @@ module datapath (
     output [31:0] Mem_WrAddr, Mem_WrData,
     input  [31:0] ReadData,
     output [31:0] ResultW, InstrD,
-    input         MemWriteD, JumpD, BranchD
+    input         MemWriteD, JumpD, BranchD,
+    output        MemWriteM,
+    output  [2:0] funct3M,
+    output [31:0] PCW, ALUResultW, WriteDataW
 );
 
 wire [31:0] PCNext, PCJalr, PCTargetE, AuiPC;
-wire [31:0] SrcA, SrcB, WriteData, ALUResult;
+wire [31:0] SrcA, SrcB, WriteData;
 
 wire        ALUSrcE, JumpE, JalrE, BranchE;
-wire  [3:0] ALUControlE;
 wire [31:0] RD1E, RD2E;
 wire  [4:0] Rs1E, Rs2E;
+wire  [3:0] ALUControlE;
+wire  [2:0] funct3E;
 
 wire [31:0] ALUSrcA, ALUSrcB;
 wire StallF, StallD, FlushD, FlushE;
@@ -31,11 +35,11 @@ wire  [1:0] ForwardAE, ForwardBE;
 
 wire        RegWriteE, RegWriteM, RegWriteW;
 wire  [1:0] ResultSrcE, ResultSrcM, ResultSrcW;
-wire        MemWriteE, MemWriteM;
+wire        MemWriteE;
 
-wire [31:0] ALUResultM, ALUResultW;
+wire [31:0]  ALUResultE, ALUResultM;
 
-wire [31:0] PCD, PCE;
+wire [31:0] PCD, PCE, PCM;
 wire [31:0] WriteDataM;
 
 wire  [4:0] RdE, RdM, RdW;
@@ -68,8 +72,8 @@ mux2 #(32)     lauipcmux (AuiPC, {InstrD[31:12], 12'b0}, InstrD[5], lAuiPCD);
 
 // Execute Pipeline register
 pl_reg_e ple (
-    clk, reset, FlushE, ResultSrcD, MemWriteD, ALUSrcD, RegWriteD, JumpD, JalrD, ALUControlD, BranchD, SrcA, WriteData, PCD, InstrD[19:15], InstrD[24:20], InstrD[11:7], ImmExtD, PCPlus4D, lAuiPCD,
-    ResultSrcE, MemWriteE, ALUSrcE, RegWriteE, JumpE, JalrE, ALUControlE, BranchE, RD1E, RD2E, PCE, Rs1E, Rs2E, RdE, ImmExtE, PCPlus4E, lAuiPCE
+    clk, reset, FlushE, ResultSrcD, MemWriteD, ALUSrcD, RegWriteD, JumpD, JalrD, ALUControlD, BranchD, SrcA, WriteData, PCD, InstrD[19:15], InstrD[24:20], InstrD[11:7], ImmExtD, PCPlus4D, lAuiPCD, InstrD[14:12],
+    ResultSrcE, MemWriteE, ALUSrcE, RegWriteE, JumpE, JalrE, ALUControlE, BranchE, RD1E, RD2E, PCE, Rs1E, Rs2E, RdE, ImmExtE, PCPlus4E, lAuiPCE, funct3E
 );
 
 // ALU logic
@@ -78,18 +82,16 @@ mux3 #(32)     rd2mux  (RD2E, ResultW, ALUResultM, ForwardBE, ALUSrcB);
 adder          pcaddbranch (PCE, ImmExtE, PCTargetE);
 
 mux2 #(32)     srcbmux (ALUSrcB, ImmExtE, ALUSrcE, SrcB);
-alu            alu (ALUSrcA, SrcB, ALUControlE, ALUResult, Zero);
-
+alu            alu (ALUSrcA, SrcB, ALUControlE, ALUResultE, Zero);
 
 pl_reg_m plm (
-    clk, reset, reset, ResultSrcE, MemWriteE, RegWriteE, ALUResult, ALUSrcB, RdE, PCPlus4E, lAuiPCE,
-    ResultSrcM, MemWriteM, RegWriteM, ALUResultM, WriteDataM, RdM, PCPlus4M, lAuiPCM
+    clk, reset, reset, ResultSrcE, MemWriteE, RegWriteE, ALUResultE, ALUSrcB, RdE, PCPlus4E, lAuiPCE, funct3E, PCE,
+    ResultSrcM, MemWriteM, RegWriteM, ALUResultM, WriteDataM, RdM, PCPlus4M, lAuiPCM, funct3M, PCM
 );
 
-
 pl_reg_w plw (
-    clk, reset, reset, ResultSrcM, RegWriteM, ALUResultM, ReadData, RdM, PCPlus4M, lAuiPCM,
-    ResultSrcW, RegWriteW, ALUResultW, ReadDataW, RdW, PCPlus4W, lAuiPCW
+    clk, reset, reset, ResultSrcM, RegWriteM, ALUResultM, ReadData, RdM, PCPlus4M, lAuiPCM, PCM, WriteDataM,
+    ResultSrcW, RegWriteW, ALUResultW, ReadDataW, RdW, PCPlus4W, lAuiPCW, PCW, WriteDataW
 );
 
 // ResultW Source
@@ -100,7 +102,7 @@ hazard_unit hz (
     StallF, StallD, FlushD, FlushE, ForwardAE, ForwardBE
 );
 
-assign ALUR31 = ALUResult[31];
+assign ALUR31 = ALUResultE[31];
 assign Mem_WrData = WriteDataM;
 assign Mem_WrAddr = ALUResultM;
 

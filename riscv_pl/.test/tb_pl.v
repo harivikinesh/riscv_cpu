@@ -12,68 +12,68 @@ reg [31:0] Ext_WriteData, Ext_DataAdr;
 // Wire Ouputs from Instantiated Modules
 wire [31:0] WriteData, DataAdr, ReadData;
 wire MemWrite;
-wire [31:0] PC, Result;
+wire [31:0] PCW, Result, DataAdrW, WriteDataW;
 
 // Initialize Top Module
-riscv_cpu uut (clk, reset, Ext_MemWrite, Ext_WriteData, Ext_DataAdr, MemWrite, WriteData, DataAdr, ReadData, PC, Result);
+riscv_cpu uut (clk, reset, Ext_MemWrite, Ext_WriteData, Ext_DataAdr, MemWrite, WriteData, DataAdr, ReadData, PCW, Result, DataAdrW, WriteDataW);
 
 integer fault_instrs = 0, i = 0, fw = 0, flag = 0;
 
-localparam ADDI_x0  =   32'h18;
-localparam ADDI     =   32'h20;
-localparam SLLI     =   32'h24;
-localparam SLTI     =   32'h28;
-localparam SLTIU    =   32'h2C;
-localparam XORI     =   32'h30;
-localparam SRLI     =   32'h34;
-localparam SRAI     =   32'h38;
-localparam ORI      =   32'h3C;
-localparam ANDI     =   32'h40;
+localparam ADDI_x0  =   32'h8;
+localparam ADDI     =   32'h10;
+localparam SLLI     =   32'h14;
+localparam SLTI     =   32'h18;
+localparam SLTIU    =   32'h1C;
+localparam XORI     =   32'h20;
+localparam SRLI     =   32'h24;
+localparam SRAI     =   32'h28;
+localparam ORI      =   32'h2C;
+localparam ANDI     =   32'h30;
 
-localparam ADD      =   32'h44;
-localparam SUB      =   32'h48;
-localparam SLL      =   32'h4C;
-localparam SLT      =   32'h50;
-localparam SLTU     =   32'h54;
-localparam XOR      =   32'h58;
-localparam SRL      =   32'h5C;
-localparam SRA      =   32'h60;
-localparam OR       =   32'h64;
-localparam AND      =   32'h68;
+localparam ADD      =   32'h34;
+localparam SUB      =   32'h38;
+localparam SLL      =   32'h3C;
+localparam SLT      =   32'h40;
+localparam SLTU     =   32'h44;
+localparam XOR      =   32'h48;
+localparam SRL      =   32'h4C;
+localparam SRA      =   32'h50;
+localparam OR       =   32'h54;
+localparam AND      =   32'h58;
 
-localparam LUI      =   32'h6C;
-localparam AUIPC    =   32'h70;
+localparam LUI      =   32'h5C;
+localparam AUIPC    =   32'h60;
 
-localparam SB       =   32'h74;
-localparam SH       =   32'h78;
-localparam SW       =   32'h7C;
+localparam SB       =   32'h64;
+localparam SH       =   32'h68;
+localparam SW       =   32'h6C;
 
-localparam LB       =   32'h80;
-localparam LH       =   32'h84;
-localparam LW       =   32'h88;
-localparam LBU      =   32'h8C;
-localparam LHU      =   32'h90;
+localparam LB       =   32'h70;
+localparam LH       =   32'h74;
+localparam LW       =   32'h78;
+localparam LBU      =   32'h7C;
+localparam LHU      =   32'h80;
 
-localparam BLT_IN   =   32'h94;
-localparam BLT_OUT  =   32'h98;
+localparam BLT_IN   =   32'h90;
+localparam BLT_OUT  =   32'h9C;
 
-localparam BGE_IN   =   32'h9C;
-localparam BGE_OUT  =   32'hA0;
+localparam BGE_IN   =   32'hAC;
+localparam BGE_OUT  =   32'hB8;
 
-localparam BLTU_IN  =   32'hA4;
-localparam BLTU_OUT =   32'hA8;
+localparam BLTU_IN  =   32'hC8;
+localparam BLTU_OUT =   32'hD4;
 
-localparam BGEU_IN  =   32'hAC;
-localparam BGEU_OUT =   32'hB0;
+localparam BGEU_IN  =   32'hE4;
+localparam BGEU_OUT =   32'hF0;
 
-localparam BNE_IN   =   32'hB4;
-localparam BNE_OUT  =   32'hB8;
+localparam BNE_IN   =   32'h100;
+localparam BNE_OUT  =   32'h10C;
 
-localparam BEQ_IN   =   32'hBC;
-localparam BEQ_OUT  =   32'hC0;
+localparam BEQ_IN   =   32'h11C;
+localparam BEQ_OUT  =   32'h128;
 
-localparam JALR     =   32'hC4;
-localparam JAL      =   32'hC8;
+localparam JALR     =   32'h134;
+localparam JAL      =   32'h138;
 
 // generate clock to sequence tests
 always begin
@@ -89,7 +89,7 @@ initial begin
 end
 
 always @(negedge clk) begin
-    case(PC)
+    case(PCW)
         ADDI_x0 : begin
             i = i + 1'b1;
             if(Result === -3)  $display("1. addi implementation is correct for x0 ");
@@ -292,7 +292,7 @@ always @(negedge clk) begin
         SB      : begin
             i = i + 1'b1;
             if(MemWrite && !reset) begin
-                if(DataAdr === 33 & WriteData === 1) $display ("23. sb implementation is correct");
+                if(Result === 33 & WriteDataW === 1) $display ("23. sb implementation is correct");
                 else begin
                     $display("23. sb implementation is incorrect");
                     fault_instrs = fault_instrs + 1'b1;
@@ -304,7 +304,7 @@ always @(negedge clk) begin
         SH      : begin
             i = i + 1'b1;
             if(MemWrite && !reset) begin
-                if(DataAdr === 38 & WriteData === -3) $display ("24. sh implementation is correct");
+                if(Result === 38 & WriteDataW === -3) $display ("24. sh implementation is correct");
                 else begin
                     $display("24. sh implementation is incorrect");
                     fault_instrs = fault_instrs + 1'b1;
@@ -315,18 +315,16 @@ always @(negedge clk) begin
 
         SW      : begin
             i = i + 1'b1;
-            if(MemWrite && !reset) begin
-                if(DataAdr === 40 & WriteData === 16) $display ("25. sw implementation is correct");
-                else begin
-                    $display("25. sw implementation is incorrect");
-                    fault_instrs = fault_instrs + 1'b1;
-                end
+            if(Result === 40 & WriteDataW === 16) $display ("25. sw implementation is correct");
+            else begin
+                $display("25. sw implementation is incorrect");
+                fault_instrs = fault_instrs + 1'b1;
             end
         end
 
         LB      : begin
             i = i + 1'b1;
-            if(DataAdr === 33 & Result === 1 ) $display ("26. lb implementation is correct");
+            if(DataAdrW === 33 & Result === 1 ) $display ("26. lb implementation is correct");
             else begin
                 $display("26. lb implementation is incorrect");
                 fault_instrs = fault_instrs + 1'b1;
@@ -335,7 +333,7 @@ always @(negedge clk) begin
 
         LH      : begin
             i = i + 1'b1;
-            if(DataAdr === 38 & Result === -3 ) $display ("27. lh implementation is correct");
+            if(DataAdrW === 38 & Result === -3 ) $display ("27. lh implementation is correct");
             else begin
                 $display("27. lh implementation is incorrect");
                 fault_instrs = fault_instrs + 1'b1;
@@ -344,7 +342,7 @@ always @(negedge clk) begin
 
         LW      : begin
             i = i + 1'b1;
-            if(DataAdr === 40 & Result === 16) $display ("28. lw implementation is correct");
+            if(DataAdrW === 40 & Result === 16) $display ("28. lw implementation is correct");
             else begin
                 $display("28. lw implementation is incorrect");
                 fault_instrs = fault_instrs + 1'b1;
@@ -353,7 +351,7 @@ always @(negedge clk) begin
 
         LBU      : begin
             i = i + 1'b1;
-            if(DataAdr === 33 & Result === 1) $display ("29. lbu implementation is correct");
+            if(DataAdrW === 33 & Result === 1) $display ("29. lbu implementation is correct");
             else begin
                 $display("29. lbu implementation is incorrect");
                 fault_instrs = fault_instrs + 1'b1;
@@ -362,7 +360,7 @@ always @(negedge clk) begin
 
         LHU     : begin
             i = i + 1'b1;
-            if(DataAdr === 38 & Result === 32'h0000FFFD) $display ("30. lhu implementation is correct");
+            if(DataAdrW === 38 & Result === 32'h0000FFFD) $display ("30. lhu implementation is correct");
             else begin
                 $display("30. lhu implementation is incorrect");
                 fault_instrs = fault_instrs + 1'b1;
@@ -513,11 +511,6 @@ always @(negedge clk) begin
         end
     $stop;
     end
-end
-
-always @(negedge clk) begin
-    # 1000;
-    $stop;
 end
 
 endmodule
