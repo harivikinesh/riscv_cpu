@@ -7,15 +7,16 @@ module pl_reg_d (
     output reg [31:0] InstrD, PCD, PCPlus4D
 );
 
+initial begin
+    InstrD = 0; PCD = 0; PCPlus4D = 0;
+end
+
 always @(posedge clk) begin
     if (clr) begin
-        InstrD <= 0;
-        PCD <= 0;
-        PCPlus4D <= 0;
-    end else begin
-        InstrD <= InstrF;
-        PCD <= PCF;
-        PCPlus4D <= PCPlus4F;
+        InstrD = 0; PCD = 0; PCPlus4D = 0;
+    end else if (!en) begin
+        InstrD = InstrF; PCD = PCF;
+        PCPlus4D = PCPlus4F;
     end
 end
 

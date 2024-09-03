@@ -9,6 +9,10 @@ module alu_decoder (
     output reg [3:0] ALUControl
 );
 
+initial begin
+    ALUControl = 4'b0000;
+end
+
 always @(*) begin
     case (ALUOp)
         2'b00: ALUControl = 4'b0000;             // addition

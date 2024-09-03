@@ -11,16 +11,17 @@ module riscv_pl (
     output [31:0] Result
 );
 
-wire        ALUSrc, RegWrite, Jump, Jalr, Zero, ALUR31, Branch;
-wire [1:0]  ResultSrc, ImmSrc;
-wire [3:0]  ALUControl;
+wire         ALUSrc, RegWrite, Jump, Jalr, Zero, ALUR31, Branch;
+wire  [1:0]  ResultSrc, ImmSrc;
+wire  [3:0]  ALUControl;
+wire [31:0]  InstrD;
 
-controller  c   (Instr[6:0], Instr[14:12], Instr[30], Zero, ALUR31,
+controller  c   (InstrD[6:0], InstrD[14:12], InstrD[30], Zero, ALUR31,
                 ResultSrc, MemWrite, ALUSrc, RegWrite, Jump, Jalr,
                 ImmSrc, ALUControl, Branch);
 
 datapath    dp  (clk, reset, ResultSrc,
                 ALUSrc, RegWrite, ImmSrc, ALUControl, Jalr,
-                Zero, ALUR31, PC, Instr, Mem_WrAddr, Mem_WrData, ReadData, Result, MemWrite, Jump, Branch);
+                Zero, ALUR31, PC, Instr, Mem_WrAddr, Mem_WrData, ReadData, Result, InstrD, MemWrite, Jump, Branch);
 
 endmodule

@@ -17,22 +17,25 @@ module pl_reg_w (
     output reg [31:0] PCPlus4W, lAuiPCW
 );
 
+initial begin
+    RegWriteW = 0; ResultSrcW = 0;
+    ALUResultW = 0; ReadDataW = 0;
+    RdW = 0; PCPlus4W = 0;
+end
+
 always @(posedge clk) begin
     if (clr) begin
-        RegWriteW <= 0;
-        ResultSrcW <= 0;
-        ALUResultW <= 0;
-        ReadDataW <= 0;
-        RdW <= 0;
-        PCPlus4W <= 0;
+        RegWriteW = 0; ResultSrcW = 0;
+        ALUResultW = 0; ReadDataW = 0;
+        RdW = 0; PCPlus4W = 0;
     end else begin
-        RegWriteW <= RegWriteM;
-        ResultSrcW <= ResultSrcM;
-        ALUResultW <= ALUResultM;
-        ReadDataW <= ReadData;
-        RdW <= RdM;
-        PCPlus4W <= PCPlus4M;
-        lAuiPCW <= lAuiPCM;
+        RegWriteW = RegWriteM;
+        ResultSrcW = ResultSrcM;
+        ALUResultW = ALUResultM;
+        ReadDataW = ReadData;
+        RdW = RdM;
+        PCPlus4W = PCPlus4M;
+        lAuiPCW = lAuiPCM;
     end
 end
 

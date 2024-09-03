@@ -12,11 +12,11 @@ module main_decoder (
     output [1:0] ALUOp
 );
 
-reg [10:0] controls;
+reg [10:0] controls = 11'b0_00_0_0_00_0_0_0;
 reg TakeBranch;
 
 always @(*) begin
-    TakeBranch = 0;
+    TakeBranch = 0; controls = 11'b0_00_0_0_00_0_0_0;
     casez (op)
         // RegWrite_ImmSrc_ALUSrc_MemWrite_ResultSrc_ALUOp_Jump_Jalr
         7'b0000011: controls = 11'b1_00_1_0_01_00_0_0; // lw
@@ -44,7 +44,7 @@ always @(*) begin
         7'b1101111: controls = 11'b1_11_0_0_10_00_1_0; // jal
         7'b1100111: controls = 11'b1_00_1_0_10_00_0_1; // jalr
         7'b0?10111: controls = 11'b1_xx_x_0_11_xx_0_0; // lui or auipc
-        default:    controls = 11'bx_xx_x_x_xx_xx_0_0; // ???
+        default:    controls = 11'b0_00_0_0_00_00_0_0; // ???
     endcase
 end
 

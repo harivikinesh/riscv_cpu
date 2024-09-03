@@ -9,7 +9,7 @@ module reset_ff #(parameter WIDTH = 32) (
 
 always @(posedge clk or posedge rst) begin
     if (rst) q <= 0;
-    else q <= d;
+    else if (!en) q <= d;
 end
 
 endmodule

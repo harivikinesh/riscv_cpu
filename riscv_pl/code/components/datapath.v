@@ -13,14 +13,12 @@ module datapath (
     input  [31:0] Instr,
     output [31:0] Mem_WrAddr, Mem_WrData,
     input  [31:0] ReadData,
-    output [31:0] ResultW,
+    output [31:0] ResultW, InstrD,
     input         MemWriteD, JumpD, BranchD
 );
 
 wire [31:0] PCNext, PCJalr, PCTargetE, AuiPC;
 wire [31:0] SrcA, SrcB, WriteData, ALUResult;
-
-wire [31:0] InstrD;
 
 wire        ALUSrcE, JumpE, JalrE, BranchE;
 wire  [3:0] ALUControlE;
@@ -30,7 +28,6 @@ wire  [4:0] Rs1E, Rs2E;
 wire [31:0] ALUSrcA, ALUSrcB;
 wire StallF, StallD, FlushD, FlushE;
 wire  [1:0] ForwardAE, ForwardBE;
-// reg  [1:0] ForwardAE=0, ForwardBE=0;
 
 wire        RegWriteE, RegWriteM, RegWriteW;
 wire  [1:0] ResultSrcE, ResultSrcM, ResultSrcW;
@@ -48,7 +45,8 @@ wire [31:0] PCPlus4F, PCPlus4D, PCPlus4E, PCPlus4M, PCPlus4W;
 
 wire [31:0] ReadDataW;
 
-wire PCSrcE = (BranchE | JumpE);
+wire PCSrcE = (BranchE || JumpE) ? 1
+'b1 : 1'b0;
 
 // next PC logic
 mux2 #(32)     pcmux (PCPlus4F, PCTargetE, PCSrcE, PCNext);
@@ -98,7 +96,7 @@ pl_reg_w plw (
 mux4 #(32) resultmux (ALUResultW, ReadDataW, PCPlus4W, lAuiPCW, ResultSrcW, ResultW);
 
 hazard_unit hz (
-    InstrD[19:15], InstrD[24:20], Rs1E, Rs2E, RdE, RdM, RdW, ResultSrcE[0], RegWriteM, RegWriteW, PCSrcE,
+    clk, reset, InstrD[19:15], InstrD[24:20], Rs1E, Rs2E, RdE, RdM, RdW, ResultSrcE[0], RegWriteM, RegWriteW, PCSrcE,
     StallF, StallD, FlushD, FlushE, ForwardAE, ForwardBE
 );
 
