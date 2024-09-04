@@ -495,7 +495,7 @@ always @(negedge clk) begin
 end
 
 always @(negedge clk) begin
-    if (i >= 38 || flag == 1) begin
+    if (i >= 37 || flag == 1) begin
         $display("Faulty Instructions => %d", fault_instrs);
         if (fault_instrs !== 0) begin
             fw = $fopen("results.txt","w");

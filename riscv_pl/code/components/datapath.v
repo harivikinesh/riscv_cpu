@@ -8,7 +8,6 @@ module datapath (
     input [1:0]   ImmSrcD,
     input [3:0]   ALUControlD,
     input         JalrD,
-    output        Zero, ALUR31,
     output [31:0] PCF,
     input  [31:0] Instr,
     output [31:0] Mem_WrAddr, Mem_WrData,
@@ -23,7 +22,7 @@ module datapath (
 wire [31:0] PCNext, PCJalr, PCTargetE, AuiPC;
 wire [31:0] SrcA, SrcB, WriteData;
 
-wire        ALUSrcE, JumpE, JalrE, BranchE;
+wire        ALUSrcE, JumpE, JalrE;
 wire [31:0] RD1E, RD2E;
 wire  [4:0] Rs1E, Rs2E;
 wire  [3:0] ALUControlE;
@@ -49,8 +48,9 @@ wire [31:0] PCPlus4F, PCPlus4D, PCPlus4E, PCPlus4M, PCPlus4W;
 
 wire [31:0] ReadDataW;
 
-wire PCSrcE = (BranchE || JumpE) ? 1
-'b1 : 1'b0;
+wire Zero, Branch, BranchE;
+
+wire PCSrcE = ((Branch && BranchE) || JumpE) ? 1'b1 : 1'b0;
 
 // next PC logic
 mux2 #(32)     pcmux (PCPlus4F, PCTargetE, PCSrcE, PCNext);
@@ -84,6 +84,8 @@ adder          pcaddbranch (PCE, ImmExtE, PCTargetE);
 mux2 #(32)     srcbmux (ALUSrcB, ImmExtE, ALUSrcE, SrcB);
 alu            alu (ALUSrcA, SrcB, ALUControlE, ALUResultE, Zero);
 
+branching_unit bu (funct3E, Zero, ALUResultE[31], Branch);
+
 pl_reg_m plm (
     clk, reset, reset, ResultSrcE, MemWriteE, RegWriteE, ALUResultE, ALUSrcB, RdE, PCPlus4E, lAuiPCE, funct3E, PCE,
     ResultSrcM, MemWriteM, RegWriteM, ALUResultM, WriteDataM, RdM, PCPlus4M, lAuiPCM, funct3M, PCM
@@ -94,7 +96,7 @@ pl_reg_w plw (
     ResultSrcW, RegWriteW, ALUResultW, ReadDataW, RdW, PCPlus4W, lAuiPCW, PCW, WriteDataW
 );
 
-// ResultW Source
+// Result Source
 mux4 #(32) resultmux (ALUResultW, ReadDataW, PCPlus4W, lAuiPCW, ResultSrcW, ResultW);
 
 hazard_unit hz (
@@ -102,7 +104,6 @@ hazard_unit hz (
     StallF, StallD, FlushD, FlushE, ForwardAE, ForwardBE
 );
 
-assign ALUR31 = ALUResultE[31];
 assign Mem_WrData = WriteDataM;
 assign Mem_WrAddr = ALUResultM;
 
