@@ -50,11 +50,11 @@ wire [31:0] ReadDataW;
 
 wire Zero, Branch, BranchE;
 
-wire PCSrcE = ((Branch && BranchE) || JumpE) ? 1'b1 : 1'b0;
+wire PCSrcE = ((Branch && BranchE) || JumpE || JalrE) ? 1'b1 : 1'b0;
 
 // next PC logic
 mux2 #(32)     pcmux (PCPlus4F, PCTargetE, PCSrcE, PCNext);
-mux2 #(32)     jalrmux (PCNext, ALUResultW, JalrE, PCJalr);
+mux2 #(32)     jalrmux (PCNext, ALUResultE, JalrE, PCJalr);
 
 reset_ff #(32) pcreg (clk, reset, StallF, PCJalr, PCF);
 adder          pcadd4 (PCF, 32'd4, PCPlus4F);
