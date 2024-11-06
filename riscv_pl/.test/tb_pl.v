@@ -18,6 +18,20 @@ wire [31:0] PCW, Result, DataAdrW, WriteDataW;
 riscv_cpu uut (clk, reset, Ext_MemWrite, Ext_WriteData, Ext_DataAdr, MemWrite, WriteData, DataAdr, ReadData, PCW, Result, DataAdrW, WriteDataW);
 
 integer fault_instrs = 0, i = 0, fw = 0, flag = 0;
+reg [4:0] SP = 0, EP = 0;
+
+integer error_count = 0;
+integer num_values = 16;
+reg [4:0] register_array [0:15];
+integer value = 0, fd = 0;
+
+integer data_1 = 0, data_2 = 0, data_3, cpu_data = 0;
+
+initial begin
+    for (i = 0; i < 16; i = i + 1'b1) begin
+        register_array[i] = 0;
+    end
+end
 
 localparam ADDI_x0  =   32'h8;
 localparam ADDI     =   32'h10;
@@ -82,441 +96,596 @@ end
 
 // check results of simple RISC-V CPU (from asm_programs/rv32i_test.s) r32i_test.hex
 // performing standard instructions
+// initial begin
+//     reset = 1;
+//     Ext_MemWrite = 0; Ext_DataAdr = 32'b0; Ext_WriteData = 32'b0; #10;
+//     reset = 0;
+// end
+
+// always @(negedge clk) begin
+//     case(PCW)
+//         ADDI_x0 : begin
+//             i = i + 1'b1;
+//             if(Result === -3)  $display("1. addi implementation is correct for x0 ");
+//             else begin
+//                 $display("1. addi implementation for x0 is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         ADDI    : begin
+//             i = i + 1'b1;
+//             if(Result === 9) $display("2. addi implementation is correct ");
+//             else begin
+//                 $display("2. addi implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SLLI    : begin
+//             i = i + 1'b1;
+//             if(Result === 64) $display("3. slli implementation is correct ");
+//             else begin
+//                 $display("3. slli implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SLTI    : begin
+//             i = i + 1'b1;
+//             if(Result === 0) $display("4. slti implementation is correct ");
+//             else begin
+//                 $display("4. slti implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SLTIU    : begin
+//             i = i + 1'b1;
+//             if(Result === 1) $display("5. sltiu implementation is correct ");
+//             else begin
+//                 $display("5. sltiu implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         XORI    : begin
+//             i = i + 1'b1;
+//             if(Result === 2) $display("6. xori implementation is correct ");
+//             else begin
+//                 $display("6. xori implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SRLI    : begin
+//             i = i + 1'b1;
+//             if(Result === 536870911) $display("7. srli implementation is correct ");
+//             else begin
+//                 $display("7. srli implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SRAI    : begin
+//             i = i + 1'b1;
+//             if(Result === -1) $display("8. srai implementation is correct ");
+//             else begin
+//                 $display("8. srai implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         ORI    : begin
+//             i = i + 1'b1;
+//             if(Result === -1) $display("9. ori implementation is correct ");
+//             else begin
+//                 $display("9. ori implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         ANDI    : begin
+//             i = i + 1'b1;
+//             if(Result === 1) $display("10. andi implementation is correct");
+//             else begin
+//                 $display("10. andi implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         ADD    : begin
+//             i = i + 1'b1;
+//             if(Result === 17) $display("11. add implementation is correct ");
+//             else begin
+//                 $display("11. add implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SUB    : begin
+//             i = i + 1'b1;
+//             if(Result === 15) $display("12. sub implementation is correct ");
+//             else begin
+//                 $display("12. sub implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+
+//         SLL    : begin
+//             i = i + 1'b1;
+//             if(Result === 32) $display("13. sll implementation is correct ");
+//             else begin
+//                 $display("13. sll implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SLT    : begin
+//             i = i + 1'b1;
+//             if(Result === 0) $display("14. slt implementation is correct ");
+//             else begin
+//                 $display("14. slt implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SLTU    : begin
+//             i = i + 1'b1;
+//             if(Result === 1) $display("15. sltu implementation is correct ");
+//             else begin
+//                 $display("15. sltu implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         XOR    : begin
+//             i = i + 1'b1;
+//             if(Result === 17) $display("16. xor implementation is correct ");
+//             else begin
+//                 $display("16. xor implementation is incorrect");
+//             end
+//         end
+
+//         SRL    : begin
+//             i = i + 1'b1;
+//             if(Result === 8) $display("17. srl implementation is correct ");
+//             else begin
+//                 $display("17. srl implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         SRA    : begin
+//             i = i + 1'b1;
+//             if(Result === 8) $display("18. sra implementation is correct ");
+//             else begin
+//                 $display("18. sra implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         OR    : begin
+//             i = i + 1'b1;
+//             if(Result === 17) $display("19. or implementation is correct ");
+//             else begin
+//                 $display("19. or implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         AND    : begin
+//             i = i + 1'b1;
+//             if(Result === 0) $display("20. and implementation is correct ");
+//             else begin
+//                 $display("20. and implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         LUI    : begin
+//             i = i + 1'b1;
+//             if(Result === 32'h02000000) $display("21. lui implementation is correct ");
+//             else begin
+//                 $display("21. lui implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         AUIPC    : begin
+//             i = i + 1'b1;
+//             if(Result === 32'h02000060) $display("22. auipc implementation is correct ");
+//             else begin
+//                 $display("22. auipc implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+
+//         SB      : begin
+//             i = i + 1'b1;
+//             if(MemWrite && !reset) begin
+//                 if(Result === 33 & WriteDataW === 1) $display ("23. sb implementation is correct");
+//                 else begin
+//                     $display("23. sb implementation is incorrect");
+//                     fault_instrs = fault_instrs + 1'b1;
+//                 end
+//             end
+//         end
+
+
+//         SH      : begin
+//             i = i + 1'b1;
+//             if(MemWrite && !reset) begin
+//                 if(Result === 38 & WriteDataW === -3) $display ("24. sh implementation is correct");
+//                 else begin
+//                     $display("24. sh implementation is incorrect");
+//                     fault_instrs = fault_instrs + 1'b1;
+//                 end
+//             end
+//         end
+
+
+//         SW      : begin
+//             i = i + 1'b1;
+//             if(Result === 40 & WriteDataW === 16) $display ("25. sw implementation is correct");
+//             else begin
+//                 $display("25. sw implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         LB      : begin
+//             i = i + 1'b1;
+//             if(DataAdrW === 33 & Result === 1 ) $display ("26. lb implementation is correct");
+//             else begin
+//                 $display("26. lb implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         LH      : begin
+//             i = i + 1'b1;
+//             if(DataAdrW === 38 & Result === -3 ) $display ("27. lh implementation is correct");
+//             else begin
+//                 $display("27. lh implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         LW      : begin
+//             i = i + 1'b1;
+//             if(DataAdrW === 40 & Result === 16) $display ("28. lw implementation is correct");
+//             else begin
+//                 $display("28. lw implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         LBU      : begin
+//             i = i + 1'b1;
+//             if(DataAdrW === 33 & Result === 1) $display ("29. lbu implementation is correct");
+//             else begin
+//                 $display("29. lbu implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         LHU     : begin
+//             i = i + 1'b1;
+//             if(DataAdrW === 38 & Result === 32'h0000FFFD) $display ("30. lhu implementation is correct");
+//             else begin
+//                 $display("30. lhu implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         BLT_IN : begin
+//             if(Result <= 32'hA) $display("31. blt is executing");
+//             else begin
+//                 $display("blt struck in loop");
+//                 flag = 1;
+//                 $stop;
+//             end
+//         end
+
+//         BLT_OUT : begin
+//             i = i + 1'b1;
+//             if(Result === 5) $display("31. blt implementation is correct ");
+//             else begin
+//                 $display("31. blt implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         BGE_IN : begin
+//             if(Result <= 32'hB) $display("32. bge is executing");
+//             else begin
+//                 $display("bge struck in loop");
+//                 flag = 1;
+//                 $stop;
+//             end
+//         end
+
+//         BGE_OUT : begin
+//             i = i + 1'b1;
+//             if(Result === -6) $display("32. bge implementation is correct");
+//             else begin
+//                 $display("32. bge implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         BLTU_IN : begin
+//             if(Result <= 4) $display("33. bltu is executing");
+//             else begin
+//                 $display("bltu struck in loop");
+//                 flag = 1;
+//                 $stop;
+//             end
+//         end
+
+//         BLTU_OUT : begin
+//             i = i + 1'b1;
+//             if(Result === 5) $display("33. bltu implementation is correct ");
+//             else begin
+//                 $display("33. bltu implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         BGEU_IN : begin
+//             if(Result <= 5) $display("34. bgeu is executing");
+//             else begin
+//                 $display("bgeu struck in loop");
+//                 flag = 1;
+//                 $stop;
+//             end
+//         end
+
+//         BGEU_OUT : begin
+//             i = i + 1'b1;
+//             if(Result === 0) $display("34. bgeu implementation is correct ");
+//             else begin
+//                 $display("34. bgeu implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         BNE_IN : begin
+//             if(Result <= 5) $display("35. bne is executing");
+//             else begin
+//                 $display("bne struck in loop");
+//                 flag = 1;
+//                 $stop;
+//             end
+//         end
+
+//         BNE_OUT : begin
+//             i = i + 1'b1;
+//             if(Result === 5) $display("35. bne implementation is correct ");
+//             else begin
+//                 $display("35. bne implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         BEQ_IN : begin
+//             if(Result <=2) $display("36. beq is executing");
+//             else begin
+//                 $display("beq struck in loop");
+//                 $stop;
+//             end
+//         end
+
+//         BEQ_OUT : begin
+//             i = i + 1'b1;
+//             if(Result === 4) $display("36. beq implementation is correct ");
+//             else begin
+//                 $display("36. beq implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         JALR     : begin
+//             i = i + 1'b1;
+//             if (Result === 32'h130) $display("37. jalr implementation is correct ");
+//             else begin
+//                 $display("37. jalr implementation is incorrect");
+//                 fault_instrs = fault_instrs + 1'b1;
+//             end
+//         end
+
+//         JAL     : begin
+//             i = i + 1'b1;
+//             if (Result === 32'h13C ) $display("38. jal implementation is correct ");
+//             else begin
+//                 $display("38. jal implementation is incorrect");
+//             end
+//         end
+
+//     endcase
+// end
+
+// always @(negedge clk) begin
+//     if (i >= 38 || flag == 1) begin
+//         $display("Faulty Instructions => %d", fault_instrs);
+//         if (fault_instrs !== 0) begin
+//             fw = $fopen("results.txt","w");
+//             $fdisplay(fw, "%02h","Errors");
+//             $display("Error(s) encountered, please check your design!");
+//             $fclose(fw);
+//         end
+//         else begin
+//             fw = $fopen("results.txt","w");
+//             $fdisplay(fw, "%02h","No Errors");
+//             $display("No errors encountered, congratulations!");
+//             $fclose(fw);
+//         end
+//     $stop;
+//     end
+// end
+
+// always @(negedge clk) begin
+//     #3000;
+//     $display("Worst Case simulation time reached, Problem with the design :(");
+//     $stop;
+// end
+
+// For Sum of Natural Number - t2b_ex1.c
+// initial begin
+//     reset = 1;
+
+//     // set N variable as ten in the memory address 02000000
+//     Ext_MemWrite = 1; Ext_WriteData = 15; Ext_DataAdr = 32'h02000000;
+//     data_2 = Ext_WriteData; #8;
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h02000000; #11;
+
+//     // Write Sum as 0 in the memory address 02000004
+//     Ext_MemWrite = 1; Ext_WriteData = 00; Ext_DataAdr = 32'h02000004;
+//     data_1 = Ext_WriteData; #8;
+//     // compute cpu_data
+//     for (i = 1; i <= data_2; i = i + 1'b1) begin
+//         cpu_data = cpu_data + i;
+//     end
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h02000004; #12;
+
+//     // Write CPU_Done as 0 in the memory address 02000008
+//     Ext_MemWrite = 1; Ext_WriteData = 00; Ext_DataAdr = 32'h02000008; #8;
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #11;
+
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #12;
+
+//     reset = 0;
+//     // External Memory Access Disabled
+//     Ext_MemWrite = 0; Ext_WriteData = 0; Ext_DataAdr = 0;
+// end
+
+// always @(negedge clk) begin
+//     if(MemWrite && !reset) begin
+//         if (DataAdr === 32'h02000004 & WriteData === cpu_data) flag = 1;
+//         if(flag === 1 & DataAdr === 32'h02000008 & WriteData === 1) begin
+//             $display("Simulation succeeded");
+//             $stop;
+//         end
+//     end
+// end
+
+// //
+
+// For Arithmetic Progression - t2b_ex2.c
+// initial begin
+//     reset = 1;
+
+//     // Write A in the memory address 02000000
+//     Ext_MemWrite = 1; Ext_WriteData = 05; Ext_DataAdr = 32'h02000000;
+//     data_1 = Ext_WriteData; #8;
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #11;
+
+//     // Write D in the memory address 02000004
+//     Ext_MemWrite = 1; Ext_WriteData = 06; Ext_DataAdr = 32'h02000004;
+//     data_2 = Ext_WriteData; #8;
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h4; #12;
+
+//     // Write N in the memory address 02000008
+//     Ext_MemWrite = 1; Ext_WriteData = 15; Ext_DataAdr = 32'h02000008;
+//     data_3 = Ext_WriteData; #8;
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h8; #11;
+
+//     // Write CPU_DATA as 0 in the memory address 0200000c
+//     Ext_MemWrite = 1; Ext_WriteData = 00; Ext_DataAdr = 32'h0200000c;
+//     cpu_data = Ext_WriteData; #8;
+//     // compute a_n
+//     for (i = 0; i < data_3; i = i + 1'b1) begin
+//         cpu_data = data_1 + i * data_2;
+//     end
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #12;
+
+//     Ext_MemWrite = 1; Ext_WriteData = 00; Ext_DataAdr = 32'h02000010;
+//     data_2 = Ext_WriteData; #8;
+//     Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #12;
+
+//     reset = 0;
+//     // External Memory Access Disabled
+//     Ext_MemWrite = 0; Ext_WriteData = 0; Ext_DataAdr = 0;
+// end
+
+// always @(negedge clk) begin
+//     if(MemWrite && !reset) begin
+//         if (DataAdr === 32'h0200000c & WriteData === cpu_data) flag = 1;
+//         if(flag === 1 & DataAdr === 32'h02000010 & WriteData === 1) begin
+//             $display("Simulation succeeded");
+//             $stop;
+//         end
+//     end
+// end
+
+// //
+
+// For path planning algorithm - path_planner.c
 initial begin
-    reset = 1;
-    Ext_MemWrite = 0; Ext_DataAdr = 32'b0; Ext_WriteData = 32'b0; #10;
-    reset = 0;
-end
-
-always @(negedge clk) begin
-    case(PCW)
-        ADDI_x0 : begin
-            i = i + 1'b1;
-            if(Result === -3)  $display("1. addi implementation is correct for x0 ");
-            else begin
-                $display("1. addi implementation for x0 is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        ADDI    : begin
-            i = i + 1'b1;
-            if(Result === 9) $display("2. addi implementation is correct ");
-            else begin
-                $display("2. addi implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SLLI    : begin
-            i = i + 1'b1;
-            if(Result === 64) $display("3. slli implementation is correct ");
-            else begin
-                $display("3. slli implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SLTI    : begin
-            i = i + 1'b1;
-            if(Result === 0) $display("4. slti implementation is correct ");
-            else begin
-                $display("4. slti implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SLTIU    : begin
-            i = i + 1'b1;
-            if(Result === 1) $display("5. sltiu implementation is correct ");
-            else begin
-                $display("5. sltiu implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        XORI    : begin
-            i = i + 1'b1;
-            if(Result === 2) $display("6. xori implementation is correct ");
-            else begin
-                $display("6. xori implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SRLI    : begin
-            i = i + 1'b1;
-            if(Result === 536870911) $display("7. srli implementation is correct ");
-            else begin
-                $display("7. srli implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SRAI    : begin
-            i = i + 1'b1;
-            if(Result === -1) $display("8. srai implementation is correct ");
-            else begin
-                $display("8. srai implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        ORI    : begin
-            i = i + 1'b1;
-            if(Result === -1) $display("9. ori implementation is correct ");
-            else begin
-                $display("9. ori implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        ANDI    : begin
-            i = i + 1'b1;
-            if(Result === 1) $display("10. andi implementation is correct");
-            else begin
-                $display("10. andi implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        ADD    : begin
-            i = i + 1'b1;
-            if(Result === 17) $display("11. add implementation is correct ");
-            else begin
-                $display("11. add implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SUB    : begin
-            i = i + 1'b1;
-            if(Result === 15) $display("12. sub implementation is correct ");
-            else begin
-                $display("12. sub implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-
-        SLL    : begin
-            i = i + 1'b1;
-            if(Result === 32) $display("13. sll implementation is correct ");
-            else begin
-                $display("13. sll implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SLT    : begin
-            i = i + 1'b1;
-            if(Result === 0) $display("14. slt implementation is correct ");
-            else begin
-                $display("14. slt implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SLTU    : begin
-            i = i + 1'b1;
-            if(Result === 1) $display("15. sltu implementation is correct ");
-            else begin
-                $display("15. sltu implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        XOR    : begin
-            i = i + 1'b1;
-            if(Result === 17) $display("16. xor implementation is correct ");
-            else begin
-                $display("16. xor implementation is incorrect");
-            end
-        end
-
-        SRL    : begin
-            i = i + 1'b1;
-            if(Result === 8) $display("17. srl implementation is correct ");
-            else begin
-                $display("17. srl implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        SRA    : begin
-            i = i + 1'b1;
-            if(Result === 8) $display("18. sra implementation is correct ");
-            else begin
-                $display("18. sra implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        OR    : begin
-            i = i + 1'b1;
-            if(Result === 17) $display("19. or implementation is correct ");
-            else begin
-                $display("19. or implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        AND    : begin
-            i = i + 1'b1;
-            if(Result === 0) $display("20. and implementation is correct ");
-            else begin
-                $display("20. and implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        LUI    : begin
-            i = i + 1'b1;
-            if(Result === 32'h02000000) $display("21. lui implementation is correct ");
-            else begin
-                $display("21. lui implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        AUIPC    : begin
-            i = i + 1'b1;
-            if(Result === 32'h02000060) $display("22. auipc implementation is correct ");
-            else begin
-                $display("22. auipc implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-
-        SB      : begin
-            i = i + 1'b1;
-            if(MemWrite && !reset) begin
-                if(Result === 33 & WriteDataW === 1) $display ("23. sb implementation is correct");
-                else begin
-                    $display("23. sb implementation is incorrect");
-                    fault_instrs = fault_instrs + 1'b1;
-                end
-            end
-        end
-
-
-        SH      : begin
-            i = i + 1'b1;
-            if(MemWrite && !reset) begin
-                if(Result === 38 & WriteDataW === -3) $display ("24. sh implementation is correct");
-                else begin
-                    $display("24. sh implementation is incorrect");
-                    fault_instrs = fault_instrs + 1'b1;
-                end
-            end
-        end
-
-
-        SW      : begin
-            i = i + 1'b1;
-            if(Result === 40 & WriteDataW === 16) $display ("25. sw implementation is correct");
-            else begin
-                $display("25. sw implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        LB      : begin
-            i = i + 1'b1;
-            if(DataAdrW === 33 & Result === 1 ) $display ("26. lb implementation is correct");
-            else begin
-                $display("26. lb implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        LH      : begin
-            i = i + 1'b1;
-            if(DataAdrW === 38 & Result === -3 ) $display ("27. lh implementation is correct");
-            else begin
-                $display("27. lh implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        LW      : begin
-            i = i + 1'b1;
-            if(DataAdrW === 40 & Result === 16) $display ("28. lw implementation is correct");
-            else begin
-                $display("28. lw implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        LBU      : begin
-            i = i + 1'b1;
-            if(DataAdrW === 33 & Result === 1) $display ("29. lbu implementation is correct");
-            else begin
-                $display("29. lbu implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        LHU     : begin
-            i = i + 1'b1;
-            if(DataAdrW === 38 & Result === 32'h0000FFFD) $display ("30. lhu implementation is correct");
-            else begin
-                $display("30. lhu implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        BLT_IN : begin
-            if(Result <= 32'hA) $display("31. blt is executing");
-            else begin
-                $display("blt struck in loop");
-                flag = 1;
-                $stop;
-            end
-        end
-
-        BLT_OUT : begin
-            i = i + 1'b1;
-            if(Result === 5) $display("31. blt implementation is correct ");
-            else begin
-                $display("31. blt implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        BGE_IN : begin
-            if(Result <= 32'hB) $display("32. bge is executing");
-            else begin
-                $display("bge struck in loop");
-                flag = 1;
-                $stop;
-            end
-        end
-
-        BGE_OUT : begin
-            i = i + 1'b1;
-            if(Result === -6) $display("32. bge implementation is correct");
-            else begin
-                $display("32. bge implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        BLTU_IN : begin
-            if(Result <= 4) $display("33. bltu is executing");
-            else begin
-                $display("bltu struck in loop");
-                flag = 1;
-                $stop;
-            end
-        end
-
-        BLTU_OUT : begin
-            i = i + 1'b1;
-            if(Result === 5) $display("33. bltu implementation is correct ");
-            else begin
-                $display("33. bltu implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        BGEU_IN : begin
-            if(Result <= 5) $display("34. bgeu is executing");
-            else begin
-                $display("bgeu struck in loop");
-                flag = 1;
-                $stop;
-            end
-        end
-
-        BGEU_OUT : begin
-            i = i + 1'b1;
-            if(Result === 0) $display("34. bgeu implementation is correct ");
-            else begin
-                $display("34. bgeu implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        BNE_IN : begin
-            if(Result <= 5) $display("35. bne is executing");
-            else begin
-                $display("bne struck in loop");
-                flag = 1;
-                $stop;
-            end
-        end
-
-        BNE_OUT : begin
-            i = i + 1'b1;
-            if(Result === 5) $display("35. bne implementation is correct ");
-            else begin
-                $display("35. bne implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        BEQ_IN : begin
-            if(Result <=2) $display("36. beq is executing");
-            else begin
-                $display("beq struck in loop");
-                $stop;
-            end
-        end
-
-        BEQ_OUT : begin
-            i = i + 1'b1;
-            if(Result === 4) $display("36. beq implementation is correct ");
-            else begin
-                $display("36. beq implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        JALR     : begin
-            i = i + 1'b1;
-            if (Result === 32'h130) $display("37. jalr implementation is correct ");
-            else begin
-                $display("37. jalr implementation is incorrect");
-                fault_instrs = fault_instrs + 1'b1;
-            end
-        end
-
-        JAL     : begin
-            i = i + 1'b1;
-            if (Result === 32'h13C ) $display("38. jal implementation is correct ");
-            else begin
-                $display("38. jal implementation is incorrect");
-            end
-        end
-
-    endcase
-end
-
-always @(negedge clk) begin
-    if (i >= 38 || flag == 1) begin
-        $display("Faulty Instructions => %d", fault_instrs);
-        if (fault_instrs !== 0) begin
-            fw = $fopen("results.txt","w");
-            $fdisplay(fw, "%02h","Errors");
-            $display("Error(s) encountered, please check your design!");
-            $fclose(fw);
-        end
+    i = 0;
+    fd = $fopen("dump_txt.txt", "r");
+    while (!$feof(fd) && i < num_values) begin
+        if ($fscanf(fd, "%d", value) == 1) register_array[i] = value;
         else begin
-            fw = $fopen("results.txt","w");
-            $fdisplay(fw, "%02h","No Errors");
-            $display("No errors encountered, congratulations!");
-            $fclose(fw);
+            EP = value; num_values = 16;
         end
-    $stop;
+        i = i + 1;
     end
+    $fclose(fd);
+    SP = register_array[0];
+
+    reset = 1;
+
+    // write START_POINT variable in the memory address 02000000
+    Ext_MemWrite = 1; Ext_WriteData = SP; Ext_DataAdr = 32'h02000000; #8;
+    Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #11;
+
+    // write END_POINT in the memory address 02000004
+    Ext_MemWrite = 1; Ext_WriteData = EP; Ext_DataAdr = 32'h02000004; #8;
+    Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #12;
+
+    // write NODE_POINT as 00 in the memory address 02000008
+    Ext_MemWrite = 1; Ext_WriteData = 00; Ext_DataAdr = 32'h02000008; #8;
+    Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #11;
+
+    // write NODE_POINT as 00 in the memory address 0200000c
+    Ext_MemWrite = 1; Ext_WriteData = 00; Ext_DataAdr = 32'h0200000c; #8;
+    Ext_MemWrite = 0; Ext_WriteData = 00; Ext_DataAdr = 32'h0; #12;
+
+    reset = 0;
+    // External Memory Access Disabled
+    Ext_MemWrite = 0; Ext_WriteData = 0; Ext_DataAdr = 0;
+    i = 0;
 end
 
 always @(negedge clk) begin
-    #3000;
-    $display("Worst Case simulation time reached, Problem with the design :(");
-    $stop;
+    if(MemWrite && !reset) begin
+        if (DataAdr === 32'h02000008) begin
+            $display("Expected NODE POINT = %d, Actual NODE POINT = %d", register_array[i], WriteData);
+            if (register_array[i] != WriteData || WriteData[0] === 1'bx) begin
+                error_count = error_count + 1'b1;
+                $display("Error Count  %d -> Mismatch in Node Points, Check your design.\n", error_count);
+            end
+            else $display("No Error in this Node Point.\n");
+            i = i + 1'b1;
+        end
+        if (DataAdr === 32'h0200000c & WriteData === 32'h1) begin
+            fw = $fopen("results.txt","w");
+            if (error_count === 0 && i != 0) begin
+                $fdisplay(fw, "%02h", "No Errors");
+                $display("No errors encountered, congratulations!");
+            end
+            else begin
+                $fdisplay(fw, "%02h", "Errors");
+                $display("Error(s) encountered, please check your design!");
+            end
+            $fclose(fw);
+            $stop;
+        end
+    end
 end
 
 endmodule
