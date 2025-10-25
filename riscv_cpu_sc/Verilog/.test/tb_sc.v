@@ -86,6 +86,9 @@ initial begin
     reset = 1;
     Ext_MemWrite = 0; Ext_DataAdr = 32'b0; Ext_WriteData = 32'b0; #10;
     reset = 0;
+    #10000; // timeout
+    $display("Testbench timed out");
+    $finish;
 end
 
 // test the book asm program
@@ -526,7 +529,7 @@ always @(negedge clk) begin
             $display("No errors encountered, congratulations!");
             $fclose(fw);
         end
-    $stop;
+    $finish;
     end
 end
 
