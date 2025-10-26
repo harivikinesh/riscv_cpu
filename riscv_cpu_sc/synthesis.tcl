@@ -11,7 +11,7 @@
 
 #Analyze and Elaborate the Design File
     read_hdl "${BASENAME}.v"
-    elaborate ${BASENAME}a
+    elaborate ${BASENAME}
     dc::get_ports
 
 # Apply Constraints and generate clocks
