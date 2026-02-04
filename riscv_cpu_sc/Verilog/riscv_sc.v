@@ -20,8 +20,7 @@ controller  c   (Instr[6:0], Instr[14:12], Instr[30], Zero, ALUR31,
                 ImmSrc, ALUControl);
 
 datapath    dp  (clk, reset, ResultSrc, PCSrc,
-                ALUSrc, RegWrite, ImmSrc, ALUControl, Jalr,
+                ALUSrc, RegWrite, ImmSrc, ALUControl, Jalr, Instr[14:12],
                 Zero, ALUR31, PC, Instr, Mem_WrAddr, Mem_WrData, ReadData, Result);
 
 endmodule
-

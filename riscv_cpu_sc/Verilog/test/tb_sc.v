@@ -17,7 +17,7 @@ wire [31:0] PC, Result;
 // Initialize Top Module
 riscv_cpu uut (clk, reset, Ext_MemWrite, Ext_WriteData, Ext_DataAdr, MemWrite, WriteData, DataAdr, ReadData, PC, Result);
 
-integer fault_instrs = 0, i = 0, fw = 0, flag = 0;
+integer fault_instrs = 0, i = 0, flag = 0;
 
 localparam ADDI_x0  =   32'h8;
 localparam ADDI     =   32'h10;
@@ -75,17 +75,19 @@ localparam BEQ_OUT  =   32'h128;
 localparam JALR     =   32'h134;
 localparam JAL      =   32'h138;
 
-// generate clock to sequence tests
-always begin
-    clk <= 1; # 5; clk <= 0; # 5;
+// clock generation
+initial begin
+    clk = 0; reset = 0;
+    forever #5 clk = ~clk;
 end
 
-// check results of simple RISC-V CPU (from asm_programs/rv32i_test.s) r32i_test.hex
-// performing standard instructions
+// reset generation and timeout
 initial begin
-    reset = 1;
-    Ext_MemWrite = 0; Ext_DataAdr = 32'b0; Ext_WriteData = 32'b0; #10;
+    $dumpfile("cp1_riscv_soc/Verilog/dumps/tb_sc.vcd");
+    $dumpvars(0, tb_sc);
     reset = 0;
+    Ext_MemWrite = 0; Ext_DataAdr = 32'b0; Ext_WriteData = 32'b0; #10;
+    reset = 1;
     #10000; // timeout
     $display("Testbench timed out");
     $finish;
@@ -517,18 +519,8 @@ end
 always @(negedge clk) begin
     if (i >= 38 || flag == 1) begin
         $display("Faulty Instructions => %d", fault_instrs);
-        if (fault_instrs !== 0) begin
-            fw = $fopen("results.txt","w");
-            $fdisplay(fw, "%02h","Errors");
-            $display("Error(s) encountered, please check your design!");
-            $fclose(fw);
-        end
-        else begin
-            fw = $fopen("results.txt","w");
-            $fdisplay(fw, "%02h","No Errors");
-            $display("No errors encountered, congratulations!");
-            $fclose(fw);
-        end
+        if (fault_instrs !== 0) $display("Error(s) encountered, please check your design!");
+        else $display("No errors encountered, congratulations!");
     $finish;
     end
 end

@@ -7,8 +7,8 @@ module reset_ff #(parameter WIDTH = 8) (
     output reg  [WIDTH-1:0] q
 );
 
-always @(posedge clk or posedge rst) begin
-    if (rst) q <= 0;
+always @(posedge clk or rst) begin
+    if (!rst) q <= 0;
     else     q <= d;
 end
 

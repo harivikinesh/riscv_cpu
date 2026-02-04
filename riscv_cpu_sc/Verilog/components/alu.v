@@ -26,7 +26,7 @@ always @(a, b, alu_ctrl) begin
         4'b0111:  begin //SRA
             if (a[31]) mask = ~(32'hFFFF_FFFF >> {27'b0,b[4:0]});
             else begin
-                mask = 32'h00000_0000;
+                mask = 32'h0000_0000;
             end
             alu_out = (a >> {27'b0,b[4:0]}) | mask;
         end
