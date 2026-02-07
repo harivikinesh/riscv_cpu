@@ -83,7 +83,7 @@ end
 
 // reset generation and timeout
 initial begin
-    $dumpfile("cp1_riscv_soc/Verilog/dumps/tb_sc.vcd");
+    $dumpfile("./riscv_cpu_sc/Verilog/dumps/dump.vcd");
     $dumpvars(0, tb_sc);
     reset = 0;
     Ext_MemWrite = 0; Ext_DataAdr = 32'b0; Ext_WriteData = 32'b0; #10;
@@ -519,9 +519,7 @@ end
 always @(negedge clk) begin
     if (i >= 38 || flag == 1) begin
         $display("Faulty Instructions => %d", fault_instrs);
-        if (fault_instrs !== 0) $display("Error(s) encountered, please check your design!");
-        else $display("No errors encountered, congratulations!");
-    $finish;
+        $finish;
     end
 end
 
