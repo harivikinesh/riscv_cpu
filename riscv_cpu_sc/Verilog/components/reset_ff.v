@@ -1,6 +1,5 @@
 
 // reset_ff.v - 8-bit resettable D flip-flop
-
 module reset_ff #(parameter WIDTH = 8) (
     input       clk, rst,
     input       [WIDTH-1:0] d,
@@ -9,8 +8,7 @@ module reset_ff #(parameter WIDTH = 8) (
 
 always @(posedge clk or rst) begin
     if (!rst) q <= 0;
-    else     q <= d;
+    else      q <= d;
 end
 
 endmodule
-

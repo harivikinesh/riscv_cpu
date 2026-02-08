@@ -1,7 +1,6 @@
 
 // mem_masker.v - Memory load masking logic
 // Extracts and sign/zero extends bytes and halfwords from word reads
-
 module mem_masker #(parameter DATA_WIDTH = 32) (
     input  [2:0]               funct3,      // Load type
     input  [1:0]               byte_offset, // addr[1:0]

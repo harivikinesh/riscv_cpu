@@ -1,4 +1,5 @@
 
+// bk_adder.v - 32-bit Brent-Kung Adder
 module bk_adder #(parameter WIDTH=32) (
     input  [WIDTH-1:0] A,
     input  [WIDTH-1:0] B,

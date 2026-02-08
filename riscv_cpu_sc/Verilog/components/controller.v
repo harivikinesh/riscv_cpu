@@ -1,6 +1,5 @@
 
 // controller.v - controller for RISC-V CPU
-
 module controller (
     input [6:0]  op,
     input [2:0]  funct3,
@@ -26,4 +25,3 @@ alu_decoder     ad (op[5], funct3, funct7b5, ALUOp, ALUControl);
 assign PCSrc = Branch | Jump;
 
 endmodule
-

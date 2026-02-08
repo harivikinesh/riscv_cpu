@@ -1,5 +1,5 @@
 $date
-	Sat Feb  7 22:28:02 2026
+	Sun Feb  8 15:46:38 2026
 $end
 $version
 	Icarus Verilog
@@ -98,7 +98,9 @@ $var reg 32 o rd_data [31:0] $end
 $var reg 32 p write_mask [31:0] $end
 $upscope $end
 $scope module instrmem $end
+$var wire 1 V clk $end
 $var wire 32 q instr [31:0] $end
+$var wire 1 W reset $end
 $var wire 32 r instr_addr [31:0] $end
 $var parameter 32 s ADDR_WIDTH $end
 $var parameter 32 t DATA_WIDTH $end

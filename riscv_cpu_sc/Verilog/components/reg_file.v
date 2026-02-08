@@ -4,7 +4,6 @@
 //              having two read ports, one write port
 //              write port is synchronous, read ports are combinational
 //              register 0 is hardwired to 0
-
 module reg_file #(parameter DATA_WIDTH = 32) (
     input       clk,
     input       wr_en,
@@ -32,4 +31,3 @@ assign rd_data1 = ( rd_addr1 != 0 ) ? reg_file_arr[rd_addr1] : 0;
 assign rd_data2 = ( rd_addr2 != 0 ) ? reg_file_arr[rd_addr2] : 0;
 
 endmodule
-

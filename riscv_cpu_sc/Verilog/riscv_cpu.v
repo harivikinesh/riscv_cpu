@@ -14,10 +14,10 @@ wire [31:0] DataAdr_rv32, WriteData_rv32;
 wire        MemWrite_rv32;
 
 // instantiate processor and memories
-riscv_sc rvsc    (clk, reset, PC, Instr,
+riscv_sc rvsc      (clk, reset, PC, Instr,
                     MemWrite_rv32, DataAdr_rv32,
                     WriteData_rv32, ReadData, Result);
-instr_mem instrmem (PC, Instr);
+instr_mem instrmem (clk, reset, PC, Instr);
 data_mem  datamem  (clk, MemWrite, Instr[14:12], DataAdr, WriteData, ReadData);
 
 assign MemWrite  = (Ext_MemWrite && !reset) ? 1 : MemWrite_rv32;

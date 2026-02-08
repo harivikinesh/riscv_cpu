@@ -83,7 +83,7 @@ end
 
 // reset generation and timeout
 initial begin
-    $dumpfile("./riscv_cpu_sc/Verilog/dumps/dump.vcd");
+    $dumpfile("./riscv_cpu_sc/Verilog/dump.vcd");
     $dumpvars(0, tb_sc);
     reset = 0;
     Ext_MemWrite = 0; Ext_DataAdr = 32'b0; Ext_WriteData = 32'b0; #10;
