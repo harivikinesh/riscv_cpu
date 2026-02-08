@@ -2,7 +2,7 @@
 // pipeline registers memory stage
 
 module pl_reg_m (
-    input clk, en, clr,
+    input clk, clr,
 
     input   [1:0] ResultSrcE,
     input         MemWriteE, RegWriteE,
@@ -21,42 +21,14 @@ module pl_reg_m (
     output reg [31:0] PCM
 );
 
-initial begin
-    RegWriteM = 0;
-    ResultSrcM = 0;
-    MemWriteM = 0;
-    ALUResultM = 0;
-    WriteDataM = 0;
-    RdM = 0;
-    PCPlus4M = 0;
-    lAuiPCM = 0;
-    funct3M = 0;
-    PCM = 0;
-end
-
 always @(posedge clk) begin
-    if (clr) begin
-        RegWriteM = 0;
-        ResultSrcM = 0;
-        MemWriteM = 0;
-        ALUResultM = 0;
-        WriteDataM = 0;
-        RdM = 0;
-        PCPlus4M = 0;
-        lAuiPCM = 0;
-        funct3M = 0;
-        PCM = 0;
+    if (!clr) begin
+        RegWriteM <= 0; ResultSrcM <= 0; MemWriteM <= 0; ALUResultM <= 0;
+        WriteDataM <= 0; RdM <= 0; PCPlus4M <= 0; lAuiPCM <= 0; funct3M <= 0; PCM <= 0;
     end else begin
-        RegWriteM = RegWriteE;
-        ResultSrcM = ResultSrcE;
-        MemWriteM = MemWriteE;
-        ALUResultM = ALUResultE;
-        WriteDataM = WriteDataE;
-        RdM = RdE;
-        PCPlus4M = PCPlus4E;
-        lAuiPCM = lAuiPCE;
-        funct3M = funct3E;
-        PCM = PCE;
+        RegWriteM <= RegWriteE; ResultSrcM <= ResultSrcE; MemWriteM <= MemWriteE;
+        ALUResultM <= ALUResultE; WriteDataM <= WriteDataE; RdM <= RdE;
+        PCPlus4M <= PCPlus4E; lAuiPCM <= lAuiPCE; funct3M <= funct3E; PCM <= PCE;
     end
 end
 

@@ -1,21 +1,21 @@
 
 // instr_mem.v - instruction memory
-
 module instr_mem #(parameter DATA_WIDTH = 32, ADDR_WIDTH = 32, MEM_SIZE = 512) (
-    input       [ADDR_WIDTH-1:0] instr_addr,
-    output      [DATA_WIDTH-1:0] instr
+    input  clk, reset,
+    input  [ADDR_WIDTH-1:0] instr_addr,
+    output [DATA_WIDTH-1:0] instr
 );
 
 // array of 64 32-bit words or instructions
 reg [DATA_WIDTH-1:0] instr_ram [0:MEM_SIZE-1];
 
 initial begin
-    // $readmemh("rv32i_test.hex", instr_ram);
-    $readmemh("program.hex", instr_ram);
+    // add the path from root
+    $readmemh("./riscv_pl/code/rv32i_test.hex", instr_ram);
+    // $readmemh("./riscv_pl/code/program.hex", instr_ram);
 end
 
-// word-aligned memory access
-// combinational read logic
+// Combinational read - instruction available same cycle
 assign instr = instr_ram[instr_addr[31:2]];
 
 endmodule

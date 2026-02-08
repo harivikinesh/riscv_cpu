@@ -1,8 +1,7 @@
 
 // pipeline registers writeback stage
-
 module pl_reg_w (
-    input clk, en, clr,
+    input clk, clr,
 
     input       [1:0] ResultSrcM,
     input             RegWriteM,
@@ -17,29 +16,14 @@ module pl_reg_w (
     output reg [31:0] PCPlus4W, lAuiPCW, PCW, WriteDataW
 );
 
-initial begin
-    RegWriteW = 0; ResultSrcW = 0;
-    ALUResultW = 0; ReadDataW = 0;
-    RdW = 0; PCPlus4W = 0; PCW = 0;
-    WriteDataW = 0;
-end
-
 always @(posedge clk) begin
-    if (clr) begin
-        RegWriteW = 0; ResultSrcW = 0;
-        ALUResultW = 0; ReadDataW = 0;
-        RdW = 0; PCPlus4W = 0; PCW = 0;
-        WriteDataW = 0;
+    if (!clr) begin
+        RegWriteW <= 0; ResultSrcW <= 0; ALUResultW <= 0; ReadDataW <= 0;
+        RdW <= 0; PCPlus4W <= 0; lAuiPCW <= 0; PCW <= 0; WriteDataW <= 0; lAuiPCW <= 0;
     end else begin
-        RegWriteW = RegWriteM;
-        ResultSrcW = ResultSrcM;
-        ALUResultW = ALUResultM;
-        ReadDataW = ReadData;
-        RdW = RdM;
-        PCPlus4W = PCPlus4M;
-        lAuiPCW = lAuiPCM;
-        PCW = PCM;
-        WriteDataW = WriteDataM;
+        RegWriteW <= RegWriteM; ResultSrcW <= ResultSrcM; ALUResultW <= ALUResultM;
+        ReadDataW <= ReadData; RdW <= RdM; PCPlus4W <= PCPlus4M; lAuiPCW <= lAuiPCM;
+        PCW <= PCM; WriteDataW <= WriteDataM;
     end
 end
 

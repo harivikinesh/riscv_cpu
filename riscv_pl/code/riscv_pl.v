@@ -1,6 +1,5 @@
 
 // riscv_pl.v - Pipelined RISC-V CPU Processor
-
 module riscv_pl (
     input         clk, reset,
     output [31:0] PC,
@@ -10,7 +9,7 @@ module riscv_pl (
     input  [31:0] ReadData,
     output [31:0] Result,
     output  [2:0] funct3,
-    output [31:0] PCW, ALUResultW, WriteDataW
+    output [31:0] PCW, ALUResultW, WriteDataW, ReadDataW
 );
 
 wire         ALUSrc, RegWrite, Jump, Jalr, Branch, MemWrite;
@@ -24,6 +23,6 @@ controller  c   (InstrD[6:0], InstrD[14:12], InstrD[30],
 
 datapath    dp  (clk, reset, ResultSrc,
                 ALUSrc, RegWrite, ImmSrc, ALUControl, Jalr,
-                PC, Instr, Mem_WrAddr, Mem_WrData, ReadData, Result, InstrD, MemWrite, Jump, Branch, MemWriteM, funct3, PCW, ALUResultW, WriteDataW);
+                PC, Instr, Mem_WrAddr, Mem_WrData, ReadData, Result, InstrD, MemWrite, Jump, Branch, MemWriteM, funct3, PCW, ALUResultW, WriteDataW, ReadDataW);
 
 endmodule

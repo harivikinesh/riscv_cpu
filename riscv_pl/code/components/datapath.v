@@ -46,6 +46,7 @@ wire [31:0] ImmExtD, ImmExtE;
 wire [31:0] lAuiPCD, lAuiPCE, lAuiPCM, lAuiPCW;
 wire [31:0] PCPlus4F, PCPlus4D, PCPlus4E, PCPlus4M, PCPlus4W;
 
+wire [31:0] MaskedReadDataM;  // Masked read data from memory stage
 wire Zero, Branch, BranchE;
 
 wire PCSrcE = ((Branch && BranchE) || JumpE || JalrE) ? 1'b1 : 1'b0;
@@ -70,7 +71,7 @@ mux2 #(32)     lauipcmux (AuiPC, {InstrD[31:12], 12'b0}, InstrD[5], lAuiPCD);
 
 // Execute Pipeline register
 pl_reg_e ple (
-    clk, reset, FlushE, ResultSrcD, MemWriteD, ALUSrcD, RegWriteD, JumpD, JalrD, ALUControlD, BranchD, SrcA, WriteData, PCD, InstrD[19:15], InstrD[24:20], InstrD[11:7], ImmExtD, PCPlus4D, lAuiPCD, InstrD[14:12],
+    clk, FlushE, ResultSrcD, MemWriteD, ALUSrcD, RegWriteD, JumpD, JalrD, ALUControlD, BranchD, SrcA, WriteData, PCD, InstrD[19:15], InstrD[24:20], InstrD[11:7], ImmExtD, PCPlus4D, lAuiPCD, InstrD[14:12],
     ResultSrcE, MemWriteE, ALUSrcE, RegWriteE, JumpE, JalrE, ALUControlE, BranchE, RD1E, RD2E, PCE, Rs1E, Rs2E, RdE, ImmExtE, PCPlus4E, lAuiPCE, funct3E
 );
 
@@ -84,13 +85,16 @@ alu            alu (ALUSrcA, SrcB, ALUControlE, ALUResultE, Zero);
 
 branching_unit bu (funct3E, Zero, ALUResultE[31], Branch);
 
+// Memory masker for load operations
+mem_masker masker (funct3M, ALUResultM[1:0], ReadData, MaskedReadDataM);
+
 pl_reg_m plm (
-    clk, reset, reset, ResultSrcE, MemWriteE, RegWriteE, ALUResultE, ALUSrcB, RdE, PCPlus4E, lAuiPCE, funct3E, PCE,
+    clk, reset, ResultSrcE, MemWriteE, RegWriteE, ALUResultE, ALUSrcB, RdE, PCPlus4E, lAuiPCE, funct3E, PCE,
     ResultSrcM, MemWriteM, RegWriteM, ALUResultM, WriteDataM, RdM, PCPlus4M, lAuiPCM, funct3M, PCM
 );
 
 pl_reg_w plw (
-    clk, reset, reset, ResultSrcM, RegWriteM, ALUResultM, ReadData, RdM, PCPlus4M, lAuiPCM, PCM, WriteDataM,
+    clk, reset, ResultSrcM, RegWriteM, ALUResultM, MaskedReadDataM, RdM, PCPlus4M, lAuiPCM, PCM, WriteDataM,
     ResultSrcW, RegWriteW, ALUResultW, ReadDataW, RdW, PCPlus4W, lAuiPCW, PCW, WriteDataW
 );
 

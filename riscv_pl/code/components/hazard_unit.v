@@ -13,7 +13,7 @@ module hazard_unit (
 reg lwStall = 0;
 
 always @(*) begin
-    if (reset) begin
+    if (!reset) begin
         StallF = 0; StallD = 0; ForwardAE = 0;
         FlushD = 0; FlushE = 0; ForwardBE = 0;
     end else begin
