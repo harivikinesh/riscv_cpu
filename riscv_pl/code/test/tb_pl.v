@@ -527,9 +527,8 @@ end
 // For path planning algorithm - path_planner.c
 // initial begin
 //     i = 0;
-//     // generate this file using eyantra-autoeval evaluate --year 2024 --theme EB --task 2B
-//     // if you do not have the package installed, pip install eyantra-autoeval
-//     fd = $fopen("./riscv_pl/simulation/modelsim/dump_txt.txt", "r");
+//     // you can change the dumptxt file as required
+//     fd = $fopen("./riscv_pl/code/test/dump.txt", "r");
 //     while (!$feof(fd) && i < num_values) begin
 //         if ($fscanf(fd, "%d", value) == 1) register_array[i] = value;
 //         else begin
