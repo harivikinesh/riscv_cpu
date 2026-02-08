@@ -1,6 +1,5 @@
 
 // branching_unit.v - logic for branching in execute stage
-
 module branching_unit (
     input [2:0] funct3,
     input       Zero, ALUR31,

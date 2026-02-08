@@ -1,4 +1,5 @@
 
+// hazard_unit.v - Hazard Detection and Forwarding Unit for RISC-V Pipeline CPU
 module hazard_unit (
     input clk, reset,
     input [4:0] Rs1D, Rs2D, Rs1E, Rs2E,

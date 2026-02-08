@@ -1,6 +1,5 @@
 
 // controller.v - controller for RISC-V CPU
-
 module controller (
     input [6:0]  op,
     input [2:0]  funct3,

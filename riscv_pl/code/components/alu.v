@@ -1,6 +1,5 @@
 
 // alu.v - ALU module
-
 module alu #(parameter WIDTH = 32) (
     input       [WIDTH-1:0] a, b,       // operands
     input       [3:0] alu_ctrl,         // ALU control
@@ -39,4 +38,3 @@ end
 assign zero = (alu_out == 0) ? 1'b1 : 1'b0;
 
 endmodule
-

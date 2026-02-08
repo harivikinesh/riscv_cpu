@@ -1,6 +1,5 @@
 
 // main_decoder.v - logic for main decoder
-
 module main_decoder (
     input  [6:0] op,
     input  [2:0] funct3,

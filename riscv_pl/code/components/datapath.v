@@ -16,7 +16,7 @@ module datapath (
     input         MemWriteD, JumpD, BranchD,
     output        MemWriteM,
     output  [2:0] funct3M,
-    output [31:0] PCW, ALUResultW, WriteDataW
+    output [31:0] PCW, ALUResultW, WriteDataW, ReadDataW
 );
 
 wire [31:0] PCNext, PCJalr, PCTargetE, AuiPC;
@@ -45,8 +45,6 @@ wire  [4:0] RdE, RdM, RdW;
 wire [31:0] ImmExtD, ImmExtE;
 wire [31:0] lAuiPCD, lAuiPCE, lAuiPCM, lAuiPCW;
 wire [31:0] PCPlus4F, PCPlus4D, PCPlus4E, PCPlus4M, PCPlus4W;
-
-wire [31:0] ReadDataW;
 
 wire Zero, Branch, BranchE;
 
